@@ -1,0 +1,46 @@
+name: span-budget
+description: Fail a build when a change puts IDs into span names or metric attributes.
+branding: { icon: alert-triangle, color: orange }
+inputs:
+  run:
+    description: The command that runs your tests. It gets OTEL_EXPORTER_OTLP_ENDPOINT set to span-budget.
+    required: true
+  min-same:
+    description: How many names that differ only by an ID make a finding.
+    default: "3"
+  max-names:
+    description: Most span names one instrumentation may use. 0 means no limit.
+    default: "0"
+  max-values:
+    description: Most values one metric attribute may take. 0 means no limit.
+    default: "0"
+  baseline:
+    description: An earlier report. Only findings that it doesn't have fail the step.
+    default: ""
+  report:
+    description: Where to write the report.
+    default: span-budget.json
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v6
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+    - name: Build span-budget
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -o "$RUNNER_TEMP/span-budget" .
+    - name: Run the tests and check the names
+      shell: bash
+      env:
+        SB_RUN: ${{ inputs.run }}
+        SB_MIN_SAME: ${{ inputs.min-same }}
+        SB_MAX_NAMES: ${{ inputs.max-names }}
+        SB_MAX_VALUES: ${{ inputs.max-values }}
+        SB_BASELINE: ${{ inputs.baseline }}
+        SB_REPORT: ${{ inputs.report }}
+      run: |
+        "$RUNNER_TEMP/span-budget" run \
+          --min-same "$SB_MIN_SAME" --max-names "$SB_MAX_NAMES" --max-values "$SB_MAX_VALUES" \
+          --baseline "$SB_BASELINE" --report "$SB_REPORT" -- bash -c "$SB_RUN"
