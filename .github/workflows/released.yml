@@ -5,7 +5,6 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-  pull_request:
 permissions:
   contents: read
 defaults:
@@ -40,19 +39,19 @@ jobs:
           pip install --quiet opentelemetry-sdk==1.46.2 opentelemetry-exporter-otlp-proto-http==1.46.2
           printf '%s' "$APP" > app.py
       - name: Names without IDs pass
-        uses: builtbyshailendra/span-budget@970539da6fcbccc3e24a92535b5e628614ece780
+        uses: builtbyshailendra/span-budget@v0.1.0
         with:
           run: python app.py good
       - name: Names with IDs fail
         id: bad
-        uses: builtbyshailendra/span-budget@970539da6fcbccc3e24a92535b5e628614ece780
+        uses: builtbyshailendra/span-budget@v0.1.0
         continue-on-error: true
         with:
           run: python app.py bad
           report: bad.json
       - run: test "${{ steps.bad.outcome }}" = failure
       - name: With its own report as baseline, nothing is new
-        uses: builtbyshailendra/span-budget@970539da6fcbccc3e24a92535b5e628614ece780
+        uses: builtbyshailendra/span-budget@v0.1.0
         with:
           run: python app.py bad
           baseline: bad.json
@@ -69,7 +68,7 @@ jobs:
       - run: |
           pip install --quiet opentelemetry-sdk==1.46.2 opentelemetry-exporter-otlp-proto-http==1.46.2
           printf '%s' "$APP" > app.py
-          go install github.com/builtbyshailendra/span-budget@970539da6fcbccc3e24a92535b5e628614ece780
+          go install github.com/builtbyshailendra/span-budget@v0.1.0
           go version -m "$(go env GOPATH)/bin/span-budget" | grep "mod.*span-budget"
       - name: Names without IDs pass, names with IDs fail
         run: |
