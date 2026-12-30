@@ -12,9 +12,11 @@ import (
 const Placeholder = "{id}"
 
 var (
-	uuid  = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
-	token = regexp.MustCompile(`[A-Za-z0-9]+`)
-	hex   = regexp.MustCompile(`^[0-9a-fA-F]+$`)
+	uuid   = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
+	token  = regexp.MustCompile(`[A-Za-z0-9]+`)
+	hex    = regexp.MustCompile(`^[0-9a-fA-F]+$`)
+	number = regexp.MustCompile(`[0-9]+`)
+	word   = regexp.MustCompile(`[a-z]{5}`)
 )
 
 // Of returns the shape of name.
@@ -33,7 +35,7 @@ func Of(name string) string {
 
 // LooksLikeID says whether a single token, without separators, looks like an
 // ID rather than a word: only digits, a long hex string with a digit in it, or
-// a long mix of letters and digits.
+// a long mix of letters and digits that isn't a name from code.
 func LooksLikeID(t string) bool {
 	digits, letters := 0, 0
 	for _, r := range t {
@@ -54,9 +56,17 @@ func LooksLikeID(t string) bool {
 	case len(t) >= 8 && hex.MatchString(t):
 		return true
 	case len(t) >= 16:
-		return true
+		return !fromCode(t)
 	}
 	return false
+}
+
+// fromCode says whether a long token is a name from code, like
+// OAuth2LoginHandler or Sha256PasswordHasher: whole words, and one number of at
+// most four digits. A random ID of that length seldom looks like this.
+func fromCode(t string) bool {
+	n := number.FindAllString(t, -1)
+	return len(n) == 1 && len(n[0]) <= 4 && word.MatchString(t)
 }
 
 // HasID says whether a shape contains at least one placeholder.

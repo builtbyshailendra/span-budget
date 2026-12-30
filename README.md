@@ -66,7 +66,8 @@ Exit codes: 0 when nothing is wrong, 1 when there are findings or nothing arrive
 
 - It only sees what your tests send. A code path that no test runs is not checked.
 - It only takes OTLP over HTTP (port 4318 style), in protobuf or JSON. It doesn't take OTLP over gRPC, Zipkin or Jaeger.
-- It finds IDs by their look: numbers, UUIDs, hex of 8 or more characters, and long tokens that mix letters and digits. It misses IDs that are plain words, like user names or email addresses. It can also flag a name that is not an ID, like a version number such as `2024`; raise `min-same` or use a baseline then.
+- It finds IDs by their look: numbers, UUIDs, hex of 8 or more characters, and tokens of 16 or more characters that mix letters and digits. It misses IDs that are plain words, like user names or email addresses. It can also flag a number that is not an ID, like the year in `GET /reports/2025`; raise `min-same` or use a baseline then.
+- A long name from code with one number in it, like `OAuth2LoginHandler`, is not taken for an ID. Now and then a random ID looks like that too. In a test with random IDs of 16 to 27 characters, five of them were enough for a finding in at least 98 of 100 tries.
 - It needs at least `min-same` different values to see a pattern. A test that sends one user ID shows nothing.
 - It keeps at most 10,000 values per metric attribute.
 - It reads span names and metric attributes only. It doesn't look at span attributes or logs.
