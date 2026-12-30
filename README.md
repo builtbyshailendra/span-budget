@@ -20,10 +20,12 @@ The two programs in [`examples/python`](examples/python) send the same 50 reques
 
 The package versions are in [`requirements.txt`](examples/python/requirements.txt). The `proof` job in [`ci.yml`](.github/workflows/ci.yml) runs both programs three times on GitHub's `ubuntu-24.04` runners on every push and pull request, and checks these numbers each time. I also ran them three times in a Linux container, with the same numbers.
 
+This compares two instrumentations, not a problem and its fix. For that, [`experiments/asgi-default-name`](experiments/asgi-default-name) changes one commit in the ASGI middleware and nothing else: the 100 names become 2.
+
 ## Use it in GitHub Actions
 
 ```yaml
-- uses: builtbyshailendra/span-budget@main
+- uses: builtbyshailendra/span-budget@v0.1.0
   with:
     run: pytest
 ```
@@ -33,7 +35,7 @@ The package versions are in [`requirements.txt`](examples/python/requirements.tx
 If your app already has names with IDs, save a report from `main` in the repository and pass it as `baseline`. Then only new findings fail:
 
 ```yaml
-- uses: builtbyshailendra/span-budget@main
+- uses: builtbyshailendra/span-budget@v0.1.0
   with:
     run: pytest
     baseline: span-budget.json
@@ -46,7 +48,7 @@ Other inputs: `min-same` (default 3), `max-names`, `max-values` and `report`. Se
 You need Go.
 
 ```sh
-go install github.com/builtbyshailendra/span-budget@latest
+go install github.com/builtbyshailendra/span-budget@v0.1.0
 span-budget run -- pytest
 ```
 
