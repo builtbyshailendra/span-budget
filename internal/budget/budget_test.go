@@ -38,6 +38,17 @@ func TestFindRouteNamesPass(t *testing.T) {
 	}
 }
 
+func TestFindNamesFromCodePass(t *testing.T) {
+	r := report("OAuth2LoginHandler", "OAuth2CallbackHandler", "OAuth2RefreshHandler")
+	r.Metrics = []AttrValues{{
+		Source: collect.Source{Service: "shop", Scope: "app"}, Metric: "errors", Attribute: "error.type",
+		Values: []string{"OAuth2AuthenticationException", "Http2StreamException", "Base64DecodingException"},
+	}}
+	if got := Find(r, Rules{MinSame: 3}); len(got) != 0 {
+		t.Fatalf("names from code should pass, got %+v", got)
+	}
+}
+
 func TestFindMetricIDs(t *testing.T) {
 	r := &Report{Metrics: []AttrValues{{
 		Source: collect.Source{Service: "shop", Scope: "app"}, Metric: "orders", Attribute: "user",
