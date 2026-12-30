@@ -25,7 +25,7 @@ This compares two instrumentations, not a problem and its fix. For that, [`exper
 ## Use it in GitHub Actions
 
 ```yaml
-- uses: builtbyshailendra/span-budget@v0.1.0
+- uses: builtbyshailendra/span-budget@606511a7ec941d8dc3346f8bd1e168cb895218b6
   with:
     run: pytest
 ```
@@ -35,7 +35,7 @@ This compares two instrumentations, not a problem and its fix. For that, [`exper
 If your app already has names with IDs, save a report from `main` in the repository and pass it as `baseline`. Then only new findings fail:
 
 ```yaml
-- uses: builtbyshailendra/span-budget@v0.1.0
+- uses: builtbyshailendra/span-budget@606511a7ec941d8dc3346f8bd1e168cb895218b6
   with:
     run: pytest
     baseline: span-budget.json
@@ -48,7 +48,7 @@ Other inputs: `min-same` (default 3), `max-names`, `max-values` and `report`. Se
 You need Go.
 
 ```sh
-go install github.com/builtbyshailendra/span-budget@v0.1.0
+go install github.com/builtbyshailendra/span-budget@606511a7ec941d8dc3346f8bd1e168cb895218b6
 span-budget run -- pytest
 ```
 
