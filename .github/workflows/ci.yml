@@ -34,6 +34,8 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install --quiet -r examples/python/requirements.txt
       - run: go build -o span-budget .
+      - name: The binary names the commit it was built from
+        run: ./span-budget version | grep -E "^span-budget v0\.0\.0-[0-9]{14}-${GITHUB_SHA:0:12}"
       - name: The ASGI middleware alone must fail, the FastAPI instrumentation must pass
         run: |
           for i in 1 2 3; do

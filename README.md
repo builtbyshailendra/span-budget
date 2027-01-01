@@ -58,7 +58,7 @@ For tests that run in containers, start a receiver and point the containers at i
 span-budget serve --listen 0.0.0.0:4318 --report out.json
 ```
 
-`span-budget check --baseline old.json new.json` compares two reports.
+`span-budget check --baseline old.json new.json` compares two reports. `span-budget version` prints the release, or the commit it was built from.
 
 Exit codes: 0 when nothing is wrong, 1 when there are findings or nothing arrived, 2 when span-budget itself can't run. In `run`, a failing test command wins, and span-budget exits with its code.
 

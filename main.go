@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"runtime/debug"
 	"syscall"
 	"time"
 
@@ -30,6 +31,8 @@ const usage = `span-budget fails a build when a change puts IDs into span names 
       then writes --report and checks it. For tests that run in containers.
   span-budget check [flags] REPORT
       Checks a report written earlier.
+  span-budget version
+      Prints the version, or the commit it was built from.
 
 Flags:
 `
@@ -68,6 +71,10 @@ func main() {
 		if r, err = budget.Load(fs.Arg(0)); err == nil {
 			code, err = check(o, r)
 		}
+	case "version", "-version", "--version":
+		info, ok := debug.ReadBuildInfo()
+		fmt.Println(versionString(info, ok))
+		return
 	case "help", "-h", "--help":
 		fmt.Fprint(os.Stdout, usage)
 		fs.SetOutput(os.Stdout)
@@ -88,6 +95,10 @@ func flags(o *options) *flag.FlagSet {
 		o = &options{}
 	}
 	fs := flag.NewFlagSet("span-budget", flag.ExitOnError)
+	fs.Usage = func() {
+		fmt.Fprint(fs.Output(), usage)
+		fs.PrintDefaults()
+	}
 	fs.IntVar(&o.rules.MinSame, "min-same", 3, "how many names that differ only by an ID make a finding")
 	fs.IntVar(&o.rules.MaxNames, "max-names", 0, "most span names one instrumentation may use (0: no limit)")
 	fs.IntVar(&o.rules.MaxValues, "max-values", 0, "most values one metric attribute may take (0: no limit)")
@@ -195,4 +206,36 @@ func check(o options, r *budget.Report) (int, error) {
 		return 1, nil
 	}
 	return 0, nil
+}
+
+// versionString names the release when installed with go install @vX.Y.Z,
+// and the commit when built from a checkout.
+func versionString(info *debug.BuildInfo, ok bool) string {
+	if !ok || info == nil {
+		return "span-budget (unknown version)"
+	}
+	if info.Main.Version != "(devel)" && info.Main.Version != "" {
+		return "span-budget " + info.Main.Version
+	}
+	v := "span-budget (devel)"
+	var rev string
+	var modified bool
+	for _, s := range info.Settings {
+		switch s.Key {
+		case "vcs.revision":
+			rev = s.Value
+		case "vcs.modified":
+			modified = s.Value == "true"
+		}
+	}
+	if len(rev) > 11 {
+		rev = rev[:11]
+	}
+	if rev != "" {
+		v += " " + rev
+	}
+	if modified {
+		v += ", with uncommitted changes"
+	}
+	return v
 }
