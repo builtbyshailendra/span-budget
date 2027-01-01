@@ -108,3 +108,27 @@ func TestMarkdown(t *testing.T) {
 		t.Errorf("empty report: %s", md)
 	}
 }
+
+// In a GitHub job summary, a line right after a list item joins that item.
+func TestMarkdownListsEndBeforeTheNextParagraph(t *testing.T) {
+	r := report("GET /users/1", "GET /users/2", "GET /users/3")
+	r.Counts.Requests = 3
+	f := Find(r, Rules{MinSame: 3})
+	for _, md := range []string{Markdown(r, f, nil, false), Markdown(r, nil, f, true)} {
+		for _, line := range []string{"Received ", "Already in the baseline"} {
+			i := strings.Index(md, line)
+			if i > 0 && !strings.HasSuffix(md[:i], "\n\n") {
+				t.Errorf("%q follows a list without a blank line:\n%s", line, md)
+			}
+		}
+	}
+}
+
+func TestMarkdownCountsReadAsWords(t *testing.T) {
+	r := report("GET /health")
+	r.Counts.Requests = 1
+	md := Markdown(r, nil, nil, false)
+	if want := "Received 1 span with 1 name, and 0 metric points, in 1 OTLP request."; !strings.Contains(md, want) {
+		t.Errorf("want %q in:\n%s", want, md)
+	}
+}
