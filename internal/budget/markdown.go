@@ -31,18 +31,36 @@ func Markdown(r *Report, failing, known []Finding, baseline bool) string {
 	default:
 		fmt.Fprintf(&b, "**Failed.** %d places put IDs into names. Each ID makes a new name, so a backend has to keep and index one more series for every user, order or request.\n\n", len(failing))
 	}
-	for _, f := range failing {
-		writeFinding(&b, f)
-	}
+	writeList(&b, failing)
 	if len(known) > 0 {
 		fmt.Fprintf(&b, "Already in the baseline, so not counted: %d.\n\n", len(known))
-		for _, f := range known {
-			writeFinding(&b, f)
-		}
+		writeList(&b, known)
 	}
-	fmt.Fprintf(&b, "Received %d spans with %d different names, and %d metric points, in %d OTLP requests.\n",
-		r.Counts.Spans, names, r.Counts.Points, r.Counts.Requests)
+	distinct := "1 name"
+	if names != 1 {
+		distinct = fmt.Sprintf("%d different names", names)
+	}
+	fmt.Fprintf(&b, "Received %s with %s, and %s, in %s.\n",
+		count(r.Counts.Spans, "span"), distinct, count(r.Counts.Points, "metric point"), count(r.Counts.Requests, "OTLP request"))
 	return b.String()
+}
+
+// writeList ends with a blank line: in Markdown, a line right after a list
+// item would otherwise become part of that item.
+func writeList(b *strings.Builder, findings []Finding) {
+	for _, f := range findings {
+		writeFinding(b, f)
+	}
+	if len(findings) > 0 {
+		b.WriteString("\n")
+	}
+}
+
+func count(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }
 
 func writeFinding(b *strings.Builder, f Finding) {
